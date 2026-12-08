@@ -11,6 +11,8 @@ ContextGate is a rule-based, market-aware execution helper for Solana. A user de
 
 When a rule becomes READY, ContextGate re-checks the full rule and can prepare an **unsigned** Jupiter swap transaction for the user's wallet to review and sign. ContextGate never takes custody, stores private keys, signs, or broadcasts transactions.
 
+**Live demo:** <https://contextgate-green.vercel.app>
+
 ![ContextGate READY decision](screenshots/contextgate-ready.png)
 
 ## Problem

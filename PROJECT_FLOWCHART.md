@@ -9,7 +9,7 @@ flowchart TD
     D -- "Ya" --> F["4. Klaim API CoinGecko<br/>Batas: 12 Des 23:59 UTC<br/>Perlu persetujuan user"]
     F --> G["5. Finalisasi produk<br/>UX, error handling, rate limit<br/>Cek keamanan & secret"]
     G --> H["6. Repo GitHub publik<br/>Selesai"]
-    G --> I["7. Deploy demo online di Vercel<br/>Sedang berjalan"]
+    G --> I["7. Deploy demo online di Vercel<br/>Selesai"]
     H --> J["8. QA demo publik<br/>READY / WAIT / BLOCKED<br/>Mobile + attribution"]
     I --> J
     J --> K{"Lolos QA?"}
@@ -39,5 +39,6 @@ flowchart TD
 - Klaim API CoinGecko sudah disubmit pada 2026-12-08; detail akses akan dikirim ke email user.
 - Repo GitHub publik selesai: https://github.com/kepesengbanget/contextgate
 - Render terblokir karena mewajibkan kartu untuk plan Free; user memilih Vercel.
-- Berikutnya: connect Vercel dan deploy demo online.
+- Demo live: https://contextgate-green.vercel.app
+- Berikutnya: video demo dan final review sebelum submit Superteam.
 - Setelah itu: QA demo publik, video, review final, lalu submit.
