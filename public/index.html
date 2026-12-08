@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ContextGate — Market-Context Execution Guardrail</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">SOLANA · COINGECKO · JUPITER</div>
+      <h1>ContextGate</h1>
+      <p class="lede">A price trigger is not enough. ContextGate auto-triggers only when the market can absorb your order safely.</p>
+    </header>
+
+    <section class="layout">
+      <form id="rule-form" class="card">
+        <div class="card-head">
+          <h2>Execution rule</h2>
+          <span class="pill">Fail-closed</span>
+        </div>
+
+        <label>Token mint
+          <input name="mint" value="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" required>
+        </label>
+
+        <div class="grid two">
+          <label>Side
+            <select name="side">
+              <option value="sell">Sell token → USDC</option>
+              <option value="buy">Buy token with USDC</option>
+            </select>
+          </label>
+          <label>Amount
+            <input name="amount" type="number" min="0" step="any" value="100" required>
+          </label>
+          <label>Trigger when price is
+            <select name="condition">
+              <option value="above">At or above</option>
+              <option value="below">At or below</option>
+            </select>
+          </label>
+          <label>Trigger price (USD)
+            <input name="triggerPriceUsd" type="number" min="0" step="any" value="0.19" required>
+          </label>
+          <label>Rule expiry (optional)
+            <input name="expiresAt" type="datetime-local">
+          </label>
+        </div>
+
+        <details open>
+          <summary>Market-context guardrails</summary>
+          <div class="grid two">
+            <label>Min pool reserve ($)<input name="minReserveUsd" type="number" value="100000"></label>
+            <label>Max order / reserve (%)<input name="maxOrderReservePct" type="number" step="any" value="1"></label>
+            <label>Max price impact (%)<input name="maxPriceImpactPct" type="number" step="any" value="1"></label>
+            <label>Max quote deviation (%)<input name="maxQuoteDeviationPct" type="number" step="any" value="2"></label>
+            <label>Max 1h range (%)<input name="maxVolatility1hPct" type="number" step="any" value="8"></label>
+            <label>Min 24h pool volume ($)<input name="minVolume24hUsd" type="number" value="10000"></label>
+            <label>Max volume / reserve (x)<input name="maxVolumeReserveRatio" type="number" step="any" value="10"></label>
+            <label>Max data age (seconds)<input name="maxDataAgeSeconds" type="number" value="900"></label>
+            <label>Max top-10 holders (%)<input name="maxTop10HolderPct" type="number" step="any" value="80"></label>
+            <label>Min GT Score<input name="minGtScore" type="number" step="any" value="50"></label>
+            <label>Max slippage (bps)<input name="maxSlippageBps" type="number" value="100"></label>
+          </div>
+        </details>
+
+        <div class="presets">
+          <button type="button" data-preset="ready">READY demo</button>
+          <button type="button" data-preset="wait">WAIT demo</button>
+          <button type="button" data-preset="blocked">BLOCKED demo</button>
+        </div>
+        <button class="primary" type="submit">Evaluate now</button>
+        <label class="toggle"><input id="auto" type="checkbox"> Auto-check every 30 seconds</label>
+      </form>
+
+      <section class="card result" aria-live="polite">
+        <div class="card-head">
+          <h2>Agent decision</h2>
+          <span id="status" class="status idle">NOT CHECKED</span>
+        </div>
+        <div id="summary" class="summary">Set a rule and evaluate it against live CoinGecko market context and a Jupiter quote.</div>
+        <div id="source" class="source"></div>
+        <div id="metrics" class="metrics"></div>
+        <div id="checks" class="checks"></div>
+        <button id="receipt" type="button" disabled>Download decision receipt (JSON)</button>
+
+        <div class="prepare">
+          <h3>Auto-trigger output</h3>
+          <p>When READY, ContextGate re-checks every guardrail and prepares an unsigned Jupiter transaction. It never holds keys, signs, or broadcasts.</p>
+          <label>Wallet public key
+            <input id="wallet" placeholder="Solana public key">
+          </label>
+          <button id="prepare" type="button" disabled>Prepare unsigned transaction</button>
+          <textarea id="unsigned" rows="4" readonly placeholder="Unsigned transaction will appear here"></textarea>
+        </div>
+      </section>
+    </section>
+
+    <footer>
+      <span>Data by CoinGecko API</span>
+      <span>Quotes and unsigned swap construction by Jupiter</span>
+      <span>Prototype — not financial advice</span>
+    </footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
