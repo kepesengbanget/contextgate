@@ -52,3 +52,16 @@ test("missing quote fails closed", () => {
   assert.equal(result.status, "BLOCKED");
   assert.ok(result.blockers.includes("price-impact"));
 });
+
+import { isAllowedAlertWebhook, statusChanged } from "../src/server.mjs";
+
+test("alert webhooks are allowlisted", () => {
+  assert.equal(isAllowedAlertWebhook("https://discord.com/api/webhooks/1/abc"), true);
+  assert.equal(isAllowedAlertWebhook("https://example.com/hook"), false);
+  assert.equal(isAllowedAlertWebhook("http://discord.com/api/webhooks/1/abc"), false);
+});
+
+test("agent transitions are detected", () => {
+  assert.equal(statusChanged("WAIT", "READY"), true);
+  assert.equal(statusChanged("READY", "READY"), false);
+});

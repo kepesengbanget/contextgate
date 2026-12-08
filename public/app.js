@@ -11,6 +11,7 @@ let timer = null;
 let lastStatus = null;
 let lastResult = null;
 let evaluating = false;
+let preparedUnsigned = null;
 
 const escapeHtml = (value) => String(value ?? "")
   .replaceAll("&", "&amp;")
@@ -165,9 +166,156 @@ prepareButton.addEventListener("click", async () => {
     unsignedEl.value = result.prepared
       ? result.unsignedTransactionBase64
       : `Not prepared: decision changed to ${result.evaluation.status}.`;
+    preparedUnsigned = result.prepared ? result.unsignedTransactionBase64 : null;
+    document.querySelector("#sign-send").disabled = !result.prepared;
   } catch (error) {
     unsignedEl.value = error.message;
   }
 });
 
+
+
+const agentStatusEl = document.querySelector("#agent-status");
+const agentRulesEl = document.querySelector("#agent-rules");
+let walletProvider = null;
+
+function ownerToken(create = false) {
+  let token = localStorage.getItem("contextgate-agent-owner-token");
+  if (!token && create) {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    token = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem("contextgate-agent-owner-token", token);
+  }
+  return token;
+}
+
+async function agentFetch(path, options = {}) {
+  const token = ownerToken(true);
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      "content-type": "application/json",
+      "x-agent-owner-token": token,
+      ...(options.headers || {}),
+    },
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Agent Mode request failed");
+  return result;
+}
+
+function renderAgentRules(payload) {
+  const rules = payload.rules || [];
+  agentStatusEl.textContent = payload.persistent
+    ? `Persistent storage connected. Last server monitor: ${payload.lastMonitorAt ? new Date(payload.lastMonitorAt).toLocaleString() : "not run yet"}.`
+    : "Persistent storage is not configured on this deployment; Agent Mode is using temporary server memory.";
+  if (!rules.length) {
+    agentRulesEl.innerHTML = '<div class="agent-empty">No saved Agent Mode rules in this browser yet.</div>';
+    return;
+  }
+  agentRulesEl.innerHTML = rules.map((record) => `
+    <article class="agent-rule">
+      <div class="agent-rule-head">
+        <strong>${escapeHtml(record.name)}</strong>
+        <span class="status ${escapeHtml((record.lastStatus || "idle").toLowerCase())}">${escapeHtml(record.lastStatus || "NOT CHECKED")}</span>
+      </div>
+      <div class="source">${escapeHtml(record.rule.side)} ${escapeHtml(record.rule.amount)} · trigger ${escapeHtml(record.rule.condition)} $${escapeHtml(record.rule.triggerPriceUsd)} · alert ${record.alertConfigured ? "configured" : "not configured"} · last check ${record.lastCheckedAt ? escapeHtml(new Date(record.lastCheckedAt).toLocaleString()) : "never"}</div>
+      <div class="agent-events">${(record.events || []).slice(-5).reverse().map((event) => `
+        <div class="agent-event"><span>${escapeHtml(new Date(event.at).toLocaleString())}</span><strong>${escapeHtml(event.status || event.type)}</strong><small>${escapeHtml(event.detail)}</small></div>`).join("")}
+      </div>
+      <button type="button" data-agent-delete="${escapeHtml(record.id)}">Delete saved rule</button>
+    </article>`).join("");
+  agentRulesEl.querySelectorAll("[data-agent-delete]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      await agentFetch(`/api/agent/rules?id=${encodeURIComponent(button.dataset.agentDelete)}`, { method: "DELETE" });
+      await refreshAgentRules();
+    });
+  });
+}
+
+async function refreshAgentRules() {
+  if (!ownerToken(false)) {
+    agentRulesEl.innerHTML = '<div class="agent-empty">Save a rule to activate persistent Agent Mode for this browser.</div>';
+    return;
+  }
+  renderAgentRules(await agentFetch("/api/agent/rules"));
+}
+
+document.querySelector("#agent-save").addEventListener("click", async () => {
+  agentStatusEl.textContent = "Saving rule to persistent Agent Mode…";
+  try {
+    await agentFetch("/api/agent/rules", {
+      method: "POST",
+      body: JSON.stringify({
+        name: document.querySelector("#agent-name").value,
+        rule: ruleFromForm(),
+        walletPublicKey: document.querySelector("#wallet").value.trim(),
+        alertWebhookUrl: document.querySelector("#agent-webhook").value.trim(),
+      }),
+    });
+    await agentFetch("/api/agent/run", { method: "POST", body: "{}" });
+    await refreshAgentRules();
+  } catch (error) {
+    agentStatusEl.textContent = error.message;
+  }
+});
+
+document.querySelector("#agent-run").addEventListener("click", async () => {
+  agentStatusEl.textContent = "Agent is checking saved rules against CoinGecko and Jupiter…";
+  try {
+    const result = await agentFetch("/api/agent/run", { method: "POST", body: "{}" });
+    agentStatusEl.textContent = `Checked ${result.checked} saved rule(s); ${result.transitions.length} transition(s).`;
+    await refreshAgentRules();
+  } catch (error) {
+    agentStatusEl.textContent = error.message;
+  }
+});
+
+document.querySelector("#agent-refresh").addEventListener("click", () => refreshAgentRules().catch((error) => {
+  agentStatusEl.textContent = error.message;
+}));
+
+document.querySelector("#connect-wallet").addEventListener("click", async () => {
+  const status = document.querySelector("#wallet-status");
+  walletProvider = window.solana?.isPhantom ? window.solana : window.solflare;
+  if (!walletProvider) {
+    status.textContent = "Phantom or Solflare was not detected in this browser. You can still paste a public key and prepare an unsigned transaction.";
+    return;
+  }
+  try {
+    const connected = await walletProvider.connect();
+    const publicKey = connected?.publicKey || walletProvider.publicKey;
+    document.querySelector("#wallet").value = publicKey.toString();
+    status.textContent = `Wallet connected: ${publicKey.toString()}`;
+  } catch (error) {
+    status.textContent = error.message || "Wallet connection was rejected.";
+  }
+});
+
+document.querySelector("#sign-send").addEventListener("click", async () => {
+  const status = document.querySelector("#wallet-status");
+  if (!walletProvider) {
+    status.textContent = "Connect Phantom or Solflare first.";
+    return;
+  }
+  const unsigned = preparedUnsigned || unsignedEl.value.trim();
+  if (!unsigned) return;
+  const rule = ruleFromForm();
+  const confirmed = confirm(`Review in your wallet before signing.\n\n${rule.side.toUpperCase()} ${rule.amount} for mint ${rule.mint}\nTrigger ${rule.condition} $${rule.triggerPriceUsd}\n\nContextGate will not sign for you. Continue to wallet approval?`);
+  if (!confirmed) return;
+  try {
+    status.textContent = "Loading Solana transaction decoder…";
+    const { VersionedTransaction } = await import("https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.4/+esm");
+    const bytes = Uint8Array.from(atob(unsigned), (char) => char.charCodeAt(0));
+    const transaction = VersionedTransaction.deserialize(bytes);
+    const result = await walletProvider.signAndSendTransaction(transaction);
+    const signature = result?.signature || result;
+    status.innerHTML = `Transaction submitted by your wallet: <a href="https://solscan.io/tx/${escapeHtml(signature)}" target="_blank" rel="noreferrer">${escapeHtml(signature)}</a>`;
+  } catch (error) {
+    status.textContent = error.message || "Wallet signing was rejected or failed.";
+  }
+});
+
 evaluate();
+refreshAgentRules().catch(() => {});

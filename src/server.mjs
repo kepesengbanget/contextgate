@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { evaluateRule } from "./evaluator.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -258,11 +259,197 @@ async function prepareSwap(input) {
   };
 }
 
+
+const AGENT_STATE_PATH = "contextgate/agent-state.json";
+const ALERT_HOSTS = new Set(["discord.com", "discordapp.com", "hooks.slack.com", "api.telegram.org"]);
+let memoryAgentState = { rules: [], lastMonitorAt: null };
+
+export function isAllowedAlertWebhook(value) {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && ALERT_HOSTS.has(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export function statusChanged(previous, next) {
+  return Boolean(previous && next && previous !== next);
+}
+
+function ownerHash(request) {
+  const token = String(request.headers["x-agent-owner-token"] || "");
+  if (token.length < 32 || token.length > 256) throw new HttpError(401, "Agent owner token is required.");
+  return createHash("sha256").update(token).digest("hex");
+}
+
+function sameHash(a, b) {
+  const left = Buffer.from(String(a || ""));
+  const right = Buffer.from(String(b || ""));
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
+async function loadAgentState() {
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) {
+    return structuredClone(memoryAgentState);
+  }
+  const { get } = await import("@vercel/blob");
+  const result = await get(AGENT_STATE_PATH, { access: "private" });
+  if (!result || result.statusCode === 404 || !result.stream) return { rules: [], lastMonitorAt: null };
+  const text = await new Response(result.stream).text();
+  const state = JSON.parse(text || "{}");
+  return { rules: Array.isArray(state.rules) ? state.rules : [], lastMonitorAt: state.lastMonitorAt || null };
+}
+
+async function saveAgentState(state) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) {
+    memoryAgentState = structuredClone(state);
+    return;
+  }
+  const { put } = await import("@vercel/blob");
+  await put(AGENT_STATE_PATH, JSON.stringify(state), {
+    access: "private",
+    allowOverwrite: true,
+    contentType: "application/json",
+    cacheControlMaxAge: 0,
+  });
+}
+
+function publicRule(record) {
+  const { ownerHash: _ownerHash, alertWebhookUrl, ...safe } = record;
+  return { ...safe, alertConfigured: Boolean(alertWebhookUrl) };
+}
+
+async function createAgentRule(request, input) {
+  const hash = ownerHash(request);
+  const rule = normalizeRule(input.rule || input);
+  const alertWebhookUrl = String(input.alertWebhookUrl || "").trim();
+  if (!isAllowedAlertWebhook(alertWebhookUrl)) {
+    throw new HttpError(400, "Alert webhook must be an HTTPS Discord, Slack, or Telegram webhook URL.");
+  }
+  const walletPublicKey = String(input.walletPublicKey || "").trim();
+  if (walletPublicKey && !BASE58.test(walletPublicKey)) throw new HttpError(400, "Wallet public key is invalid.");
+  const state = await loadAgentState();
+  const mine = state.rules.filter((record) => sameHash(record.ownerHash, hash) && record.active);
+  if (mine.length >= 10) throw new HttpError(429, "Agent Mode allows up to 10 active rules per owner in this prototype.");
+  if (state.rules.filter((record) => record.active).length >= 50) throw new HttpError(429, "Agent Mode capacity reached for this prototype.");
+  const now = new Date().toISOString();
+  const record = {
+    id: randomUUID(),
+    ownerHash: hash,
+    name: String(input.name || "ContextGate rule").slice(0, 80),
+    rule,
+    walletPublicKey: walletPublicKey || null,
+    alertWebhookUrl: alertWebhookUrl || null,
+    active: true,
+    createdAt: now,
+    updatedAt: now,
+    lastStatus: null,
+    lastCheckedAt: null,
+    lastPriceUsd: null,
+    lastReserveUsd: null,
+    lastBlockers: [],
+    events: [{ at: now, type: "created", status: null, detail: "Rule saved to persistent Agent Mode." }],
+  };
+  state.rules.push(record);
+  await saveAgentState(state);
+  return publicRule(record);
+}
+
+async function listAgentRules(request) {
+  const hash = ownerHash(request);
+  const state = await loadAgentState();
+  return {
+    persistent: Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID),
+    lastMonitorAt: state.lastMonitorAt,
+    rules: state.rules.filter((record) => sameHash(record.ownerHash, hash)).map(publicRule),
+  };
+}
+
+async function deleteAgentRule(request, id) {
+  const hash = ownerHash(request);
+  const state = await loadAgentState();
+  const before = state.rules.length;
+  state.rules = state.rules.filter((record) => !(record.id === id && sameHash(record.ownerHash, hash)));
+  if (state.rules.length === before) throw new HttpError(404, "Agent rule not found.");
+  await saveAgentState(state);
+  return { deleted: true, id };
+}
+
+async function sendAlert(record, result) {
+  if (!record.alertWebhookUrl || !isAllowedAlertWebhook(record.alertWebhookUrl)) return false;
+  const url = new URL(record.alertWebhookUrl);
+  const message = `ContextGate ${result.evaluation.status}: ${record.name} — ${result.token.symbol} at $${result.market.priceUsd}. Blockers: ${result.evaluation.blockers.join(", ") || "none"}. Data by CoinGecko API.`;
+  const body = url.hostname === "hooks.slack.com" ? { text: message }
+    : url.hostname === "api.telegram.org" ? { text: message }
+    : { content: message };
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10_000),
+  });
+  return response.ok;
+}
+
+async function runAgent({ owner = null, scheduled = false } = {}) {
+  const state = await loadAgentState();
+  const now = Date.now();
+  if (scheduled && state.lastMonitorAt && now - Date.parse(state.lastMonitorAt) < 10 * 60_000) {
+    return { skipped: true, reason: "Monitor ran recently.", lastMonitorAt: state.lastMonitorAt, checked: 0, transitions: [] };
+  }
+  const records = state.rules
+    .filter((record) => record.active && (!owner || sameHash(record.ownerHash, owner)))
+    .slice(0, 20);
+  const transitions = [];
+  for (const record of records) {
+    try {
+      const result = await evaluate(record.rule);
+      const previous = record.lastStatus;
+      const next = result.evaluation.status;
+      const changed = statusChanged(previous, next) || previous === null;
+      record.lastStatus = next;
+      record.lastCheckedAt = result.evaluation.evaluatedAt;
+      record.lastPriceUsd = result.market.priceUsd;
+      record.lastReserveUsd = result.market.reserveUsd;
+      record.lastBlockers = result.evaluation.blockers;
+      record.updatedAt = new Date().toISOString();
+      if (changed) {
+        const event = {
+          at: record.updatedAt,
+          type: "decision",
+          status: next,
+          detail: `${result.token.symbol} $${result.market.priceUsd}; reserve $${Math.round(result.market.reserveUsd)}; blockers: ${result.evaluation.blockers.join(", ") || "none"}.`,
+          source: result.source,
+        };
+        record.events = [...(record.events || []), event].slice(-50);
+        transitions.push({ id: record.id, name: record.name, from: previous, to: next });
+        if (next === "READY" || next === "BLOCKED") {
+          event.alertDelivered = await sendAlert(record, result).catch(() => false);
+        }
+      }
+      if (next === "EXPIRED") record.active = false;
+    } catch (error) {
+      record.lastCheckedAt = new Date().toISOString();
+      record.events = [...(record.events || []), {
+        at: record.lastCheckedAt,
+        type: "error",
+        status: record.lastStatus,
+        detail: `Monitor check failed closed: ${error.message}`,
+      }].slice(-50);
+    }
+  }
+  state.lastMonitorAt = new Date().toISOString();
+  await saveAgentState(state);
+  return { skipped: false, scheduled, checked: records.length, transitions, lastMonitorAt: state.lastMonitorAt };
+}
+
 const securityHeaders = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
   "x-frame-options": "DENY",
-  "content-security-policy": "default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'",
+  "content-security-policy": "default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net; base-uri 'none'; form-action 'self'",
 };
 
 function sendJson(response, status, body) {
@@ -304,6 +491,26 @@ export async function handler(request, response) {
     if (request.method === "POST" && url.pathname === "/api/prepare-swap") {
       rateLimit(request, "prepare-swap", 10);
       return sendJson(response, 200, await prepareSwap(await readJson(request)));
+    }
+    if (request.method === "POST" && url.pathname === "/api/agent/rules") {
+      rateLimit(request, "agent-create", 10);
+      return sendJson(response, 201, await createAgentRule(request, await readJson(request)));
+    }
+    if (request.method === "GET" && url.pathname === "/api/agent/rules") {
+      rateLimit(request, "agent-list", 30);
+      return sendJson(response, 200, await listAgentRules(request));
+    }
+    if (request.method === "DELETE" && url.pathname === "/api/agent/rules") {
+      rateLimit(request, "agent-delete", 10);
+      return sendJson(response, 200, await deleteAgentRule(request, url.searchParams.get("id")));
+    }
+    if (request.method === "POST" && url.pathname === "/api/agent/run") {
+      rateLimit(request, "agent-run", 6);
+      return sendJson(response, 200, await runAgent({ owner: ownerHash(request) }));
+    }
+    if ((request.method === "GET" || request.method === "POST") && url.pathname === "/api/agent/monitor") {
+      rateLimit(request, "agent-monitor", 4);
+      return sendJson(response, 200, await runAgent({ scheduled: true }));
     }
     if (request.method !== "GET") return sendJson(response, 405, { error: "Method not allowed" });
     const pathname = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);

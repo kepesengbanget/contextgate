@@ -31,7 +31,8 @@ ContextGate treats execution as a context decision, not just a price decision.
 4. The server requests a live Jupiter quote for the exact order size and slippage limit.
 5. A deterministic evaluator checks the trigger and every guardrail. Missing or unverifiable hard-guardrail data fails closed.
 6. The UI can poll every 30 seconds and notify the user when the state becomes READY.
-7. On READY, the prepare endpoint evaluates the rule again before asking Jupiter to build an unsigned transaction. If the market moved in the meantime, no transaction is prepared.
+7. Persistent Agent Mode saves rules in private Vercel Blob storage. A Vercel Schedule checks them every 15 minutes after the browser closes, records decision transitions, and can alert a Discord, Slack, or Telegram webhook on READY or BLOCKED.
+8. On READY, the prepare endpoint evaluates the rule again before asking Jupiter to build an unsigned transaction. If the market moved in the meantime, no transaction is prepared. Phantom or Solflare can then review, sign, and send it from the user wallet.
 
 ## Guardrails
 
@@ -77,16 +78,18 @@ ContextGate is built specifically for Solana execution:
 - Market context comes from Solana DEX pools.
 - Jupiter provides the executable Solana swap quote for the exact mint pair, amount, and slippage bound.
 - When every guardrail passes, Jupiter builds an unsigned Solana swap transaction for the user's public key.
+- Phantom or Solflare wallet connection fills the public key and can sign/send the prepared transaction after explicit wallet approval.
 - The user reviews and signs in their own wallet; ContextGate cannot move funds.
 
 The default quote asset is Solana USDC (`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`).
 
 ## Run locally
 
-Requirements: Node.js 20 or newer. There are no npm dependencies.
+Requirements: Node.js 20 or newer. Install dependencies with `npm install`.
 
 ```bash
 cp .env.example .env
+npm install
 npm test
 npm start
 ```
@@ -129,6 +132,16 @@ Evaluates a rule and returns the token, market context, selected pool, Jupiter q
 
 Accepts `{ rule, userPublicKey }`, re-evaluates the rule, and only if the fresh decision is READY asks Jupiter to build an unsigned swap transaction. The response includes the base64 unsigned transaction and last valid block height.
 
+### Agent Mode API
+
+- `POST /api/agent/rules` saves a persistent rule for the browser-generated owner token.
+- `GET /api/agent/rules` lists that owner's rules and decision log.
+- `DELETE /api/agent/rules?id=...` deletes an owned rule.
+- `POST /api/agent/run` immediately checks that owner's saved rules.
+- `POST /api/agent/monitor` is the scheduled server monitor; it is rate-limited and skips duplicate runs inside 10 minutes.
+
+Alert webhook destinations are allowlisted to Discord, Slack, and Telegram HTTPS hosts to avoid turning the monitor into an arbitrary server-side request tool.
+
 ### `GET /api/health`
 
 Returns service health and version.
@@ -151,7 +164,7 @@ test/                Evaluator tests
 - **Decision receipt:** the UI can download a JSON receipt containing the rule, market snapshot, selected pool, quote, every guardrail result, source, and evaluation time.
 - **Public-demo hardening:** API request bodies are size-limited, evaluate/prepare endpoints are rate-limited per client, static-file paths are constrained to `public/`, and responses include CSP and other browser security headers.
 - **Not financial advice:** guardrails reduce specific execution risks; they do not make a trade safe or profitable.
-- **Prototype scope:** rules are evaluated in the browser session and are not yet persisted server-side. There is no background worker, account system, or autonomous signing.
+- **Prototype scope:** Persistent Agent Mode uses a browser-held owner token rather than accounts. Anyone with that token can manage its rules, so it should be treated like a password. There is no autonomous signing.
 - **Data limits:** public CoinGecko/GeckoTerminal access is rate-limited. The server caches market data for 60 seconds and quotes for 15 seconds to reduce repeated calls.
 - **Pool selection:** the prototype evaluates the deepest returned Solana pool that traded in the last 15 minutes, falling back to the deepest pool. A production version should aggregate context across pools and compare it with the actual Jupiter route.
 
@@ -161,8 +174,8 @@ See [`PROJECT_FLOWCHART.md`](PROJECT_FLOWCHART.md) for the editable Mermaid flow
 
 ## Roadmap
 
-- Persist rules and run a background monitor with alerts
-- Wallet-adapter signing flow for the prepared unsigned transaction
+- Account-based rule ownership and encrypted alert destinations
+- More frequent monitoring on a paid scheduler tier
 - Route-aware liquidity analysis across all pools used by Jupiter
 - Historical replay/backtesting of guardrail decisions
 - Natural-language rule creation with a deterministic confirmation step

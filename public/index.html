@@ -92,10 +92,38 @@
           <label>Wallet public key
             <input id="wallet" placeholder="Solana public key">
           </label>
-          <button id="prepare" type="button" disabled>Prepare unsigned transaction</button>
+          <div class="button-row">
+            <button id="connect-wallet" type="button">Connect Phantom / Solflare</button>
+            <button id="prepare" type="button" disabled>Prepare unsigned transaction</button>
+            <button id="sign-send" type="button" disabled>Review, sign &amp; send in wallet</button>
+          </div>
+          <div id="wallet-status" class="source"></div>
           <textarea id="unsigned" rows="4" readonly placeholder="Unsigned transaction will appear here"></textarea>
         </div>
       </section>
+    </section>
+
+    <section class="card agent-card">
+      <div class="card-head">
+        <h2>Persistent Agent Mode</h2>
+        <span class="pill">Server monitor · every 15 min</span>
+      </div>
+      <p class="summary">Save the current rule to the server. ContextGate keeps checking it after this tab closes, records every decision transition, and alerts on READY or BLOCKED. It still never holds keys or signs for you.</p>
+      <div class="grid two">
+        <label>Rule name
+          <input id="agent-name" value="JUP market-context rule" maxlength="80">
+        </label>
+        <label>Alert webhook (optional Discord / Slack / Telegram)
+          <input id="agent-webhook" type="url" placeholder="https://discord.com/api/webhooks/…">
+        </label>
+      </div>
+      <div class="button-row">
+        <button id="agent-save" class="primary inline" type="button">Save current rule to Agent Mode</button>
+        <button id="agent-run" type="button">Run my agent now</button>
+        <button id="agent-refresh" type="button">Refresh decision log</button>
+      </div>
+      <div id="agent-status" class="source"></div>
+      <div id="agent-rules" class="agent-rules"></div>
     </section>
 
     <footer>

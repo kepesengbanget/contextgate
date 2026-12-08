@@ -29,6 +29,8 @@ Re-check the live listing before submitting; dates and requirements may change.
 - [x] Project flowchart PNG and editable Mermaid source (`PROJECT_FLOWCHART.md`)
 - [x] Product finalization pass: active-pool selection, rule expiry UI, decision receipt download, XSS escaping, security headers, body-size limit, per-client API rate limits, `.env` loading
 - [x] Mobile READY screenshot
+- [x] Persistent Agent Mode: private Blob rule storage, 15-minute server schedule, decision log, Discord/Slack/Telegram alert webhooks
+- [x] Phantom/Solflare connect and wallet sign/send flow for prepared unsigned transactions
 - [x] Submission draft (`SUBMISSION_DRAFT.md`)
 - [x] Render deployment config (`render.yaml`) and `Procfile` (Render blocked: card required even for Free)
 - [x] Vercel serverless adaptation (`api/*.mjs`, `vercel.json`)
