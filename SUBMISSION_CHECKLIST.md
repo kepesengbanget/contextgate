@@ -48,6 +48,7 @@ Re-check the live listing before submitting; dates and requirements may change.
 
 - [ ] Public GitHub repo link
 - [x] Live demo/app link: https://contextgate-green.vercel.app
+- [x] CoinGecko Analyst API key configured in Vercel Production and verified live (source: CoinGecko API)
 - [ ] Demo video, maximum 3 minutes
 - [ ] Optional fourth screenshot/GIF showing unsigned-transaction preparation
 - [x] Final README pass with live demo and repo links
