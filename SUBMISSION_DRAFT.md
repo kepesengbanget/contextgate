@@ -45,5 +45,5 @@ Rules are keyed by Solana mint. Market context comes from Solana DEX pools. Jupi
 ## Links to fill before submission
 
 - Live demo: TBD after deployment approval
-- Public GitHub repo: TBD after publication approval
+- Public GitHub repo: https://github.com/kepesengbanget/contextgate
 - Demo video: TBD

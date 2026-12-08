@@ -8,7 +8,7 @@ flowchart TD
     D -- "Tidak" --> E["Arsipkan prototipe<br/>Project selesai di tahap lokal"]
     D -- "Ya" --> F["4. Klaim API CoinGecko<br/>Batas: 12 Des 23:59 UTC<br/>Perlu persetujuan user"]
     F --> G["5. Finalisasi produk<br/>UX, error handling, rate limit<br/>Cek keamanan & secret"]
-    G --> H["6. Repo GitHub publik<br/>Perlu persetujuan user"]
+    G --> H["6. Repo GitHub publik<br/>Selesai"]
     G --> I["7. Deploy demo online<br/>Perlu persetujuan user"]
     H --> J["8. QA demo publik<br/>READY / WAIT / BLOCKED<br/>Mobile + attribution"]
     I --> J
@@ -37,5 +37,6 @@ flowchart TD
 
 - Selesai: ide, prototipe lokal, tes, screenshot, README, checklist, keputusan lanjut, dan finalisasi produk lokal.
 - Klaim API CoinGecko sudah disubmit pada 2026-12-08; detail akses akan dikirim ke email user.
-- Berikutnya: repo GitHub publik dan deploy demo online, keduanya menunggu persetujuan user.
+- Repo GitHub publik selesai: https://github.com/kepesengbanget/contextgate
+- Berikutnya: deploy demo online, menunggu persetujuan user.
 - Setelah itu: QA demo publik, video, review final, lalu submit.

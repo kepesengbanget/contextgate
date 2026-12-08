@@ -49,7 +49,7 @@ Re-check the live listing before submitting; dates and requirements may change.
 - [ ] Live demo/app link
 - [ ] Demo video, maximum 3 minutes
 - [ ] Optional fourth screenshot/GIF showing unsigned-transaction preparation
-- [ ] Final README pass with live demo and repo links
+- [ ] Final README pass with live demo link (repo link: https://github.com/kepesengbanget/contextgate)
 - [x] Local secret scan: no real API keys, wallet secrets, seed phrases, or private keys found
 - [ ] Re-confirm no secrets are present in the final public commit
 - [ ] Confirm the project is described as newly built during the hackathon
