@@ -11,13 +11,13 @@
     <header>
       <div class="eyebrow">SOLANA · COINGECKO · JUPITER</div>
       <h1>ContextGate</h1>
-      <p class="lede">A price trigger is not enough. ContextGate auto-triggers only when the market can absorb your order safely.</p>
+      <p class="lede">A price trigger is not enough. ContextGate auto-triggers only when the market can absorb your order safely.</p><div class="hero-chips"><span>Fail-closed guardrails</span><span>15-minute agent monitor</span><span>Non-custodial signing</span></div>
     </header>
 
     <section class="layout">
       <form id="rule-form" class="card">
         <div class="card-head">
-          <h2>Execution rule</h2>
+          <h2><span class="step">1</span> Execution rule</h2>
           <span class="pill">Fail-closed</span>
         </div>
 
@@ -49,7 +49,7 @@
           </label>
         </div>
 
-        <details open>
+        <details>
           <summary>Market-context guardrails</summary>
           <div class="grid two">
             <label>Min pool reserve ($)<input name="minReserveUsd" type="number" value="100000"></label>
@@ -77,7 +77,7 @@
 
       <section class="card result" aria-live="polite">
         <div class="card-head">
-          <h2>Agent decision</h2>
+          <h2><span class="step">2</span> Agent decision</h2>
           <span id="status" class="status idle">NOT CHECKED</span>
         </div>
         <div id="summary" class="summary">Set a rule and evaluate it against live CoinGecko market context and a Jupiter quote.</div>
@@ -98,14 +98,14 @@
             <button id="sign-send" type="button" disabled>Review, sign &amp; send in wallet</button>
           </div>
           <div id="wallet-status" class="source"></div>
-          <textarea id="unsigned" rows="4" readonly placeholder="Unsigned transaction will appear here"></textarea>
+          <details class="unsigned-details"><summary>Unsigned transaction details</summary><textarea id="unsigned" rows="4" readonly placeholder="Unsigned transaction will appear here"></textarea></details>
         </div>
       </section>
     </section>
 
     <section class="card agent-card">
       <div class="card-head">
-        <h2>Persistent Agent Mode</h2>
+        <h2><span class="step">3</span> Persistent Agent Mode</h2>
         <span class="pill">Server monitor · every 15 min</span>
       </div>
       <p class="summary">Save the current rule to the server. ContextGate keeps checking it after this tab closes, records every decision transition, and alerts on READY or BLOCKED. It still never holds keys or signs for you.</p>

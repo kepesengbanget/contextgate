@@ -62,8 +62,7 @@ function render(result) {
   checksEl.innerHTML = evaluation.checks.map((check) => `
     <div class="check ${check.pass ? "pass" : "fail"}">
       <span class="icon">${check.pass ? "✓" : "×"}</span>
-      <div><strong>${escapeHtml(check.label)}</strong><small>${escapeHtml(check.detail)}</small></div>
-      <em>${escapeHtml(typeof check.actual === "number" ? number(check.actual, 4) : check.actual ?? "—")}<br>limit ${escapeHtml(check.limit)}</em>
+      <div><strong>${escapeHtml(check.label)}</strong><small>${escapeHtml(check.detail)}</small><em>${escapeHtml(typeof check.actual === "number" ? number(check.actual, 4) : check.actual ?? "—")}<br>limit ${escapeHtml(check.limit)}</em></div>
     </div>`).join("");
   prepareButton.disabled = evaluation.status !== "READY";
   receiptButton.disabled = false;
