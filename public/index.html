@@ -21,9 +21,16 @@
           <span class="pill">Fail-closed</span>
         </div>
 
-        <label>Token mint
-          <input name="mint" value="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" required>
+        <label>Token mint address
+          <input name="mint" value="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" required autocomplete="off" spellcheck="false">
+          <small class="field-hint">Paste the Solana mint address, or choose a token below.</small>
         </label>
+        <div class="token-presets" aria-label="Quick token selection">
+          <button type="button" data-token="jup">JUP</button>
+          <button type="button" data-token="sol">SOL</button>
+          <button type="button" data-token="bonk">BONK</button>
+          <button type="button" data-token="wif">WIF</button>
+        </div>
 
         <div class="grid two">
           <label>Side
@@ -67,9 +74,9 @@
         </details>
 
         <div class="presets">
-          <button type="button" data-preset="ready">READY demo</button>
-          <button type="button" data-preset="wait">WAIT demo</button>
-          <button type="button" data-preset="blocked">BLOCKED demo</button>
+          <button type="button" data-preset="ready">JUP READY demo</button>
+          <button type="button" data-preset="wait">JUP WAIT demo</button>
+          <button type="button" data-preset="blocked">JUP BLOCKED demo</button>
         </div>
         <button class="primary" type="submit">Evaluate now</button>
         <label class="toggle"><input id="auto" type="checkbox"> Auto-check every 30 seconds</label>

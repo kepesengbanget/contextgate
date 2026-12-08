@@ -74,3 +74,5 @@ a{color:var(--accent)}
   .agent-event{grid-template-columns:1fr}
   .lede{font-size:1.04rem}
 }
+
+.field-hint{color:var(--muted);font-size:.78rem}.token-presets{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}.token-presets button{padding:7px 12px;border-radius:999px}

@@ -11,6 +11,7 @@ let timer = null;
 let lastStatus = null;
 let lastResult = null;
 let evaluating = false;
+let evaluationQueued = false;
 let preparedUnsigned = null;
 
 const escapeHtml = (value) => String(value ?? "")
@@ -69,7 +70,10 @@ function render(result) {
 }
 
 async function evaluate() {
-  if (evaluating) return;
+  if (evaluating) {
+    evaluationQueued = true;
+    return;
+  }
   evaluating = true;
   statusEl.textContent = "CHECKING";
   statusEl.className = "status idle";
@@ -92,12 +96,36 @@ async function evaluate() {
     summaryEl.textContent = error.message;
   } finally {
     evaluating = false;
+    if (evaluationQueued) {
+      evaluationQueued = false;
+      evaluate();
+    }
   }
 }
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   evaluate();
+});
+
+const tokenPresets = {
+  jup: { mint: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", amount: "100", triggerPriceUsd: "0.19" },
+  sol: { mint: "So11111111111111111111111111111111111111112", amount: "1", triggerPriceUsd: "100" },
+  bonk: { mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", amount: "1000000", triggerPriceUsd: "0.000001" },
+  wif: { mint: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", amount: "100", triggerPriceUsd: "0.1" },
+};
+document.querySelectorAll("[data-token]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const preset = tokenPresets[button.dataset.token];
+    const fields = form.elements;
+    fields.mint.value = preset.mint;
+    fields.side.value = "sell";
+    fields.amount.value = preset.amount;
+    fields.condition.value = "above";
+    fields.triggerPriceUsd.value = preset.triggerPriceUsd;
+    fields.minReserveUsd.value = "100000";
+    evaluate();
+  });
 });
 
 document.querySelectorAll("[data-preset]").forEach((button) => {
