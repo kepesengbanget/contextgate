@@ -295,7 +295,7 @@ async function loadAgentState() {
     return structuredClone(memoryAgentState);
   }
   const { get } = await import("@vercel/blob");
-  const result = await get(AGENT_STATE_PATH, { access: "private" });
+  const result = await get(AGENT_STATE_PATH, { access: "private", useCache: false });
   if (!result || result.statusCode === 404 || !result.stream) return { rules: [], lastMonitorAt: null };
   const text = await new Response(result.stream).text();
   const state = JSON.parse(text || "{}");
@@ -312,7 +312,7 @@ async function saveAgentState(state) {
     access: "private",
     allowOverwrite: true,
     contentType: "application/json",
-    cacheControlMaxAge: 0,
+    cacheControlMaxAge: 60,
   });
 }
 
