@@ -291,7 +291,7 @@ async function readJson(request) {
 
 const mime = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
 
-createServer(async (request, response) => {
+export async function handler(request, response) {
   try {
     const url = new URL(request.url, `http://${request.headers.host}`);
     if (request.method === "GET" && url.pathname === "/api/health") {
@@ -322,6 +322,11 @@ createServer(async (request, response) => {
     const status = error.status || (error.code === "ENOENT" ? 404 : 400);
     sendJson(response, status, { error: error.message });
   }
-}).listen(port, host, () => {
-  console.log(`ContextGate listening on http://${host}:${port}`);
-});
+}
+
+const isMainModule = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMainModule) {
+  createServer(handler).listen(port, host, () => {
+    console.log(`ContextGate listening on http://${host}:${port}`);
+  });
+}

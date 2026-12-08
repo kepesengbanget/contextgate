@@ -30,7 +30,8 @@ Re-check the live listing before submitting; dates and requirements may change.
 - [x] Product finalization pass: active-pool selection, rule expiry UI, decision receipt download, XSS escaping, security headers, body-size limit, per-client API rate limits, `.env` loading
 - [x] Mobile READY screenshot
 - [x] Submission draft (`SUBMISSION_DRAFT.md`)
-- [x] Render deployment config (`render.yaml`) and `Procfile`
+- [x] Render deployment config (`render.yaml`) and `Procfile` (Render blocked: card required even for Free)
+- [x] Vercel serverless adaptation (`api/*.mjs`, `vercel.json`)
 - [x] GitHub account checked: `kepesengbanget`; `kepesengbanget/contextgate` did not exist at check time
 
 ## Needs user approval / account action
@@ -40,7 +41,7 @@ Re-check the live listing before submitting; dates and requirements may change.
 - [ ] Create or choose the public GitHub repository
 - [ ] Approve publishing the code publicly
 - [ ] Choose a public demo hosting route
-- [ ] Approve any public deployment
+- [x] Public deployment approved; Vercel selected after Render required a card
 - [ ] Submit the final entry on Superteam
 
 ## Submission assets still needed
