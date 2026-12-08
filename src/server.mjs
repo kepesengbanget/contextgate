@@ -377,7 +377,7 @@ async function deleteAgentRule(request, id) {
   return { deleted: true, id };
 }
 
-async function sendAlert(record, result) {
+export async function sendAlert(record, result) {
   if (!record.alertWebhookUrl || !isAllowedAlertWebhook(record.alertWebhookUrl)) return false;
   const url = new URL(record.alertWebhookUrl);
   const message = `ContextGate ${result.evaluation.status}: ${record.name} — ${result.token.symbol} at $${result.market.priceUsd}. Blockers: ${result.evaluation.blockers.join(", ") || "none"}. Data by CoinGecko API.`;

@@ -65,3 +65,29 @@ test("agent transitions are detected", () => {
   assert.equal(statusChanged("WAIT", "READY"), true);
   assert.equal(statusChanged("READY", "READY"), false);
 });
+
+import { sendAlert } from "../src/server.mjs";
+
+test("alert delivery posts the expected webhook payload", async () => {
+  const originalFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (url, options) => {
+    captured = { url: String(url), options };
+    return { ok: true };
+  };
+  try {
+    const delivered = await sendAlert(
+      { name: "JUP rule", alertWebhookUrl: "https://discord.com/api/webhooks/1/abc" },
+      {
+        evaluation: { status: "READY", blockers: [] },
+        token: { symbol: "JUP" },
+        market: { priceUsd: 0.2 },
+      },
+    );
+    assert.equal(delivered, true);
+    assert.match(captured.url, /^https:\/\/discord\.com\//);
+    assert.match(JSON.parse(captured.options.body).content, /ContextGate READY/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
