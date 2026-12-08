@@ -91,3 +91,27 @@ test("alert delivery posts the expected webhook payload", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test("ntfy alert uses a plain-text webhook payload", async () => {
+  const originalFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (url, options) => {
+    captured = { url: String(url), options };
+    return { ok: true };
+  };
+  try {
+    const delivered = await sendAlert(
+      { name: "JUP rule", alertWebhookUrl: "https://ntfy.sh/contextgate-test-topic" },
+      {
+        evaluation: { status: "READY", blockers: [] },
+        token: { symbol: "JUP" },
+        market: { priceUsd: 0.2 },
+      },
+    );
+    assert.equal(delivered, true);
+    assert.equal(captured.options.headers["content-type"], "text/plain");
+    assert.match(captured.options.body, /ContextGate READY/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

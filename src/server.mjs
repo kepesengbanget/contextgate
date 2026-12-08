@@ -261,7 +261,7 @@ async function prepareSwap(input) {
 
 
 const AGENT_STATE_PATH = "contextgate/agent-state.json";
-const ALERT_HOSTS = new Set(["discord.com", "discordapp.com", "hooks.slack.com", "api.telegram.org"]);
+const ALERT_HOSTS = new Set(["discord.com", "discordapp.com", "hooks.slack.com", "api.telegram.org", "ntfy.sh"]);
 let memoryAgentState = { rules: [], lastMonitorAt: null };
 
 export function isAllowedAlertWebhook(value) {
@@ -326,7 +326,7 @@ async function createAgentRule(request, input) {
   const rule = normalizeRule(input.rule || input);
   const alertWebhookUrl = String(input.alertWebhookUrl || "").trim();
   if (!isAllowedAlertWebhook(alertWebhookUrl)) {
-    throw new HttpError(400, "Alert webhook must be an HTTPS Discord, Slack, or Telegram webhook URL.");
+    throw new HttpError(400, "Alert webhook must be an HTTPS Discord, Slack, Telegram, or ntfy webhook URL.");
   }
   const walletPublicKey = String(input.walletPublicKey || "").trim();
   if (walletPublicKey && !BASE58.test(walletPublicKey)) throw new HttpError(400, "Wallet public key is invalid.");
@@ -381,13 +381,14 @@ export async function sendAlert(record, result) {
   if (!record.alertWebhookUrl || !isAllowedAlertWebhook(record.alertWebhookUrl)) return false;
   const url = new URL(record.alertWebhookUrl);
   const message = `ContextGate ${result.evaluation.status}: ${record.name} — ${result.token.symbol} at $${result.market.priceUsd}. Blockers: ${result.evaluation.blockers.join(", ") || "none"}. Data by CoinGecko API.`;
+  const isNtfy = url.hostname === "ntfy.sh";
   const body = url.hostname === "hooks.slack.com" ? { text: message }
     : url.hostname === "api.telegram.org" ? { text: message }
     : { content: message };
   const response = await fetch(url, {
     method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
+    headers: isNtfy ? { "content-type": "text/plain", title: `ContextGate ${result.evaluation.status}` } : { "content-type": "application/json" },
+    body: isNtfy ? message : JSON.stringify(body),
     signal: AbortSignal.timeout(10_000),
   });
   return response.ok;

@@ -22,7 +22,7 @@ The user creates a buy or sell rule with a USD price trigger and explicit guardr
 - GT Score
 - Mint/freeze authority and honeypot signals
 
-The deterministic agent returns **WAIT**, **READY**, **BLOCKED**, or **EXPIRED**, with every actual value, limit, and reason shown. Missing hard-guardrail data fails closed. Persistent Agent Mode saves rules server-side, checks them every 15 minutes after the browser closes, records decision transitions, and alerts Discord/Slack/Telegram webhooks on READY or BLOCKED. When READY, ContextGate re-checks the rule and prepares an unsigned Jupiter transaction for Phantom/Solflare wallet review and signing. It never takes custody or signs for the user.
+The deterministic agent returns **WAIT**, **READY**, **BLOCKED**, or **EXPIRED**, with every actual value, limit, and reason shown. Missing hard-guardrail data fails closed. Persistent Agent Mode saves rules server-side, checks them every 15 minutes after the browser closes, records decision transitions, and alerts Discord/Slack/Telegram/ntfy webhooks on READY or BLOCKED. When READY, ContextGate re-checks the rule and prepares an unsigned Jupiter transaction for Phantom/Solflare wallet review and signing. It never takes custody or signs for the user.
 
 ## How CoinGecko API is used
 

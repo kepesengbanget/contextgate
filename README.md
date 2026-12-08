@@ -140,7 +140,7 @@ Accepts `{ rule, userPublicKey }`, re-evaluates the rule, and only if the fresh 
 - `POST /api/agent/run` immediately checks that owner's saved rules.
 - `POST /api/agent/monitor` is the scheduled server monitor; it is rate-limited and skips duplicate runs inside 10 minutes.
 
-Alert webhook destinations are allowlisted to Discord, Slack, and Telegram HTTPS hosts to avoid turning the monitor into an arbitrary server-side request tool.
+Alert webhook destinations are allowlisted to Discord, Slack, Telegram, and ntfy HTTPS hosts to avoid turning the monitor into an arbitrary server-side request tool.
 
 ### `GET /api/health`
 
