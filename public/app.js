@@ -344,5 +344,4 @@ document.querySelector("#sign-send").addEventListener("click", async () => {
   }
 });
 
-evaluate();
 refreshAgentRules().catch(() => {});

@@ -22,7 +22,7 @@
         </div>
 
         <label>Token mint address
-          <input name="mint" value="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" required autocomplete="off" spellcheck="false">
+          <input name="mint" value="" placeholder="Paste any Solana token mint address" required autocomplete="off" spellcheck="false">
           <small class="field-hint">Paste the Solana mint address, or choose a token below.</small>
         </label>
         <div class="token-presets" aria-label="Quick token selection">
@@ -40,7 +40,7 @@
             </select>
           </label>
           <label>Amount
-            <input name="amount" type="number" min="0" step="any" value="100" required>
+            <input name="amount" type="number" min="0" step="any" value="" placeholder="Token amount" required>
           </label>
           <label>Trigger when price is
             <select name="condition">
@@ -49,7 +49,7 @@
             </select>
           </label>
           <label>Trigger price (USD)
-            <input name="triggerPriceUsd" type="number" min="0" step="any" value="0.19" required>
+            <input name="triggerPriceUsd" type="number" min="0" step="any" value="" placeholder="Trigger price" required>
           </label>
           <label>Rule expiry (optional)
             <input name="expiresAt" type="datetime-local">
@@ -118,7 +118,7 @@
       <p class="summary">Save the current rule to the server. ContextGate keeps checking it after this tab closes, records every decision transition, and alerts on READY or BLOCKED. It still never holds keys or signs for you.</p>
       <div class="grid two">
         <label>Rule name
-          <input id="agent-name" value="JUP market-context rule" maxlength="80">
+          <input id="agent-name" value="Market-context rule" maxlength="80">
         </label>
         <label>Alert webhook (optional Discord / Slack / Telegram / ntfy)
           <input id="agent-webhook" type="url" placeholder="https://ntfy.sh/your-topic or Discord webhook">
