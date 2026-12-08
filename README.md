@@ -13,6 +13,8 @@ When a rule becomes READY, ContextGate re-checks the full rule and can prepare a
 
 **Live demo:** <https://contextgate-green.vercel.app>
 
+ContextGate was built during the Superteam **Long Tail: AI Agents with CoinGecko Data** hackathon.
+
 ![ContextGate READY decision](screenshots/contextgate-ready.png)
 
 ## Problem

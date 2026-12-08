@@ -38,24 +38,24 @@ Re-check the live listing before submitting; dates and requirements may change.
 
 - [x] Decide to enter the Superteam track with ContextGate (user: “lanjut”, 2026-12-08)
 - [x] Claim complimentary CoinGecko Analyst API access submitted 2026-12-08 to auliasaffa8991@gmail.com; confirmation: registered for Solana hackathon API access, access details to be emailed, complimentary Analyst access ends 2026-12-31; no reference number shown
-- [ ] Create or choose the public GitHub repository
-- [ ] Approve publishing the code publicly
-- [ ] Choose a public demo hosting route
+- [x] Public GitHub repository created: https://github.com/kepesengbanget/contextgate
+- [x] Code published publicly with user approval
+- [x] Public demo hosting route chosen: Vercel
 - [x] Public deployment approved; Vercel selected after Render required a card
 - [ ] Submit the final entry on Superteam
 
 ## Submission assets still needed
 
-- [ ] Public GitHub repo link
+- [x] Public GitHub repo link: https://github.com/kepesengbanget/contextgate
 - [x] Live demo/app link: https://contextgate-green.vercel.app
 - [x] CoinGecko Analyst API key configured in Vercel Production and verified live (source: CoinGecko API)
 - [ ] Demo video, maximum 3 minutes
 - [ ] Optional fourth screenshot/GIF showing unsigned-transaction preparation
 - [x] Final README pass with live demo and repo links
 - [x] Local secret scan: no real API keys, wallet secrets, seed phrases, or private keys found
-- [ ] Re-confirm no secrets are present in the final public commit
-- [ ] Confirm the project is described as newly built during the hackathon
-- [ ] Confirm CoinGecko attribution is visible in the demo and README
+- [x] Re-confirmed no secrets are present in the public repository; CoinGecko key exists only in Vercel Production env
+- [x] README states ContextGate was built during the hackathon
+- [x] CoinGecko attribution is visible in the demo and README
 - [x] Final submission text draft: problem, solution, CoinGecko usage, Solana usage, safety model
 
 ## Suggested 3-minute demo flow
