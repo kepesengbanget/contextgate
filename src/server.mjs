@@ -330,3 +330,5 @@ if (isMainModule) {
     console.log(`ContextGate listening on http://${host}:${port}`);
   });
 }
+
+export default handler;
