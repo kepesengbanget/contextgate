@@ -46,4 +46,4 @@ Rules are keyed by Solana mint. Market context comes from Solana DEX pools. Jupi
 
 - Live demo: https://contextgate-green.vercel.app
 - Public GitHub repo: https://github.com/kepesengbanget/contextgate
-- Demo video: TBD
+- Demo video: created locally at demo-video/contextgate-demo.mp4 (2:24); public upload pending user review/approval
