@@ -306,7 +306,7 @@ document.querySelector("#sign-send").addEventListener("click", async () => {
   if (!confirmed) return;
   try {
     status.textContent = "Loading Solana transaction decoder…";
-    const { VersionedTransaction } = await import("https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.4/+esm");
+    const { VersionedTransaction } = window.solanaWeb3;
     const bytes = Uint8Array.from(atob(unsigned), (char) => char.charCodeAt(0));
     const transaction = VersionedTransaction.deserialize(bytes);
     const result = await walletProvider.signAndSendTransaction(transaction);
