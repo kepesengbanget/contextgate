@@ -45,7 +45,7 @@ Re-check the live listing before submitting; dates and requirements may change.
 - [x] Code published publicly with user approval
 - [x] Public demo hosting route chosen: Vercel
 - [x] Public deployment approved; Vercel selected after Render required a card
-- [ ] Submit the final entry on Superteam
+- [x] Final entry submitted manually by user on Superteam web form 2026-12-09
 
 ## Submission assets still needed
 
