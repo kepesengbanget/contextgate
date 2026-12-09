@@ -21,6 +21,7 @@ Re-check the live listing before submitting; dates and requirements may change.
 - [x] READY notification support in the browser
 - [x] Unsigned Jupiter transaction preparation after a fresh READY re-check
 - [x] Unit tests for READY, WAIT, BLOCKED, and missing-quote fail-closed behavior
+- [x] GitHub Actions CI (Node 20, `npm ci` + `npm test` on push/PR) pushed to public repo 2026-12-08 and passing
 - [x] Live READY, WAIT, and BLOCKED scenario checks
 - [x] README with setup, CoinGecko usage, Solana usage, safety model, and limitations
 - [x] `.env.example` without real keys
@@ -51,7 +52,7 @@ Re-check the live listing before submitting; dates and requirements may change.
 - [x] Public GitHub repo link: https://github.com/kepesengbanget/contextgate
 - [x] Live demo/app link: https://contextgate-green.vercel.app
 - [x] CoinGecko Analyst API key configured in Vercel Production and verified live (source: CoinGecko API)
-- [x] Demo video created locally (2:24); public upload pending user review/approval, maximum 3 minutes
+- [x] Demo video published publicly on YouTube (2:24, maximum 3 minutes): https://youtu.be/lUSO9MiWK5w (channel auliasaffa @auliasaffa8991, 2026-12-09)
 - [ ] Optional fourth screenshot/GIF showing unsigned-transaction preparation
 - [x] Final README pass with live demo and repo links
 - [x] Local secret scan: no real API keys, wallet secrets, seed phrases, or private keys found
